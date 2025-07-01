@@ -1,0 +1,82 @@
+include in.init_metal
+
+pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 8 10
+# kspace_style    pppm 1e-4
+
+# read_data data.epoxy_cnt_linked_relax
+read_data data.epoxy_cnt_nh2_linked_relax
+
+pair_coeff * * airebo CH.airebo H H H H H H H H H C H C H
+
+include in.pair_metal
+include in.parm_metal
+
+
+group cnt type 10 11 12 13
+group epoxy subtract all cnt
+
+group gRigid union cnt cnt
+group gFlexible subtract all gRigid
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+variable lx			equal lx
+variable ly			equal ly
+variable lz			equal lz
+variable pxx 		equal -pxx*0.1
+variable pyy 		equal -pyy*0.1
+variable pzz 		equal -pzz*0.1
+
+compute 1 cnt stress/atom NULL
+compute c1 cnt reduce sum c_1[1]
+compute c2 cnt reduce sum c_1[2]
+compute c3 cnt reduce sum c_1[3]
+
+variable pxx_cnt equal 0.1*c_c1/vol
+variable pyy_cnt equal 0.1*c_c2/vol
+variable pzz_cnt equal 0.1*c_c3/vol
+
+variable comx equal xcm(cnt,x)
+variable comy equal xcm(cnt,x)
+variable comz equal xcm(cnt,z)
+
+compute int cnt group/group epoxy
+fix avg all ave/time 1 100 100 c_int c_int[3]
+
+variable e_ep_cnt equal f_avg[1]
+variable fz_ep_cnt equal f_avg[2]
+
+# fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${comz} ${pzz_cnt} ${e_ep_cnt} ${fz_ep_cnt}" file smd_cnt.dat screen no
+# dump trj all custom 1000 smd_cnt.lammpstrj id type x y z
+fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${comz} ${pzz_cnt} ${e_ep_cnt} ${fz_ep_cnt}" file smd_cnt_nh2.dat screen no
+dump trj all custom 1000 smd_cnt_nh2.lammpstrj id type x y z
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density v_comz 
+
+fix mom all momentum 1 linear 1 1 1
+
+variable vel equal ${lz}/100
+fix smd cnt move linear NULL NULL ${vel} units box
+
+fix npt gFlexible npt temp 300.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+
+run 100000
+
+unfix npt
+
+unfix smd
+
+unfix mom
+
+unfix p 
+undump trj
+
+

@@ -1,0 +1,59 @@
+include in.init
+
+pair_style 		lj/cut/coul/cut 12
+pair_modify     mix geometric
+
+read_data data.epoxy_cnt
+
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density
+
+group gGraphene type 10 11 12 13
+group gGraphene type 10 
+neigh_modify exclude molecule/intra gGraphene
+
+group gRigid union gGraphene gGraphene
+group gFlexible subtract all gRigid
+
+fix freeze gRigid setforce 0.0 0.0 0.0
+minimize 1e-8 1e-8 1000 1000
+unfix freeze
+
+reset_timestep 0
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file equ.dat screen no
+dump trj all custom 10000 equ.lammpstrj id type x y z
+
+
+fix deform gFlexible deform 1 x final -20 20 y final -20 20 remap x units box
+
+fix nvt gFlexible nvt temp 800.0 800.0 $(100.0*dt)
+run 250000
+unfix nvt
+
+unfix deform
+
+fix npt gFlexible npt temp 800.0 800.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 250000
+unfix npt
+
+unfix p
+undump trj
+
+
+write_data data.epoxy_cnt_equ
+
+
+
+

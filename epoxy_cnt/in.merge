@@ -1,0 +1,20 @@
+
+include in.init
+
+pair_style 		lj/cut/coul/cut 10
+pair_modify     mix geometric
+
+read_data data.epoxy extra/atom/types 4 extra/bond/types 2 extra/angle/types 2
+
+include in.parm
+include in.pair
+
+read_data data.cnt add append offset 9 16 34 0 0 shift -20 -20 0
+
+pair_coeff 10 10 0.068443 3.407
+pair_coeff 11 11 0.17 3.3
+pair_coeff 12 12 0.066 3.5
+pair_coeff 13 13 0 0
+
+write_data data.epoxy_cnt
+

@@ -1,0 +1,81 @@
+include in.init
+
+pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 10 10
+# pair_style 		hybrid lcbop lj/cut/coul/cut 10 10
+
+read_data data.epoxy_cnt_linked_relax
+
+
+pair_coeff * * airebo CH.airebo H H H H H H H H H C
+# pair_coeff * * lcbop C.lcbop H H H H H H H H H C
+
+include in.pair_metal
+include in.parm_metal
+
+
+group cnt type 10 11 12 13
+group gRigid union cnt cnt
+group gFlexible subtract all gRigid
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+variable lx			equal lx
+variable ly			equal ly
+variable lz			equal lz
+variable pxx 		equal -pxx*0.1
+variable pyy 		equal -pyy*0.1
+variable pzz 		equal -pzz*0.1
+
+compute 1 cnt stress/atom NULL
+compute c1 cnt reduce sum c_1[1]
+compute c2 cnt reduce sum c_1[2]
+compute c3 cnt reduce sum c_1[3]
+
+variable pxx_cnt equal 0.1*c_c1/vol
+variable pyy_cnt equal 0.1*c_c2/vol
+variable pzz_cnt equal 0.1*c_c3/vol
+
+variable comx equal xcm(cnt,x)
+variable comy equal xcm(cnt,x)
+variable comz equal xcm(cnt,z)
+
+variable vel equal ${lz}/100
+
+
+fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${pxx_cnt} ${pyy_cnt} ${pzz_cnt}" file smd.dat screen no
+dump trj all custom 1000 smd.lammpstrj id type x y z
+
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density v_comz v_pzz_cnt
+
+
+fix mom all momentum 1 linear 1 1 1
+
+fix smd cnt move linear NULL NULL ${vel} units box
+
+
+fix npt gFlexible npt temp 300.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+
+run 100000
+
+unfix npt
+
+unfix smd
+
+unfix mom
+
+unfix p 
+undump trj
+
+write_data data.epoxy_cnt_smd
+
+
+

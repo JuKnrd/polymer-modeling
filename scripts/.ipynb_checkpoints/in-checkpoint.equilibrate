@@ -1,0 +1,99 @@
+# Initialisiere die Konfiguration
+
+include in.init
+
+
+# Lade das LAMMPS Datafile mit Struktur/Topologie und Kraftfeldparameter
+
+read_data data.epoxy_cnt
+
+include in.parm
+include in.pair
+
+# Definiere nützliche Variablen 
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+
+# Definiere nützliche Variablen 
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density
+
+
+# Für die Equilibrierung wird die CNT starr gehalten werden und aks Gruppe gRigid definiert
+
+group gGraphene type 10
+neigh_modify exclude molecule/intra gGraphene
+
+group gRigid union gGraphene gGraphene
+group gFlexible subtract all gRigid
+
+
+# Minimierung des Systems, um mögliche Atomüberschneidungen zu vermeiden in der MD
+
+fix freeze gRigid setforce 0.0 0.0 0.0
+minimize 1e-8 1e-8 1000 1000
+unfix freeze
+
+
+# Schreibe Output von nützlichen Variablen und eine Trajektorie der Atompositionen
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file equ.dat screen no
+dump trj all custom 10000 equ.lammpstrj id type x y z
+
+
+# Definiere LAMMPS Fixes, welche die Simulation steuern und simuliere für N Schritte
+# In diesem Fall beschleunigen wir die equlibrierung zur gewünschte Dichte mit fix deform
+# Der Fix nvt beschreibt das Ensemble
+
+fix deform gFlexible deform 1 x final -20 20 y final -20 20 remap x units box
+fix nvt gFlexible nvt temp 800.0 800.0 $(100.0*dt)
+
+run 250000
+
+unfix nvt
+unfix deform
+
+
+# Wir erhitzen das System, um eine Gleichverteilung der Monomere zu erhalten
+
+fix npt gFlexible npt temp 800.0 800.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 250000
+unfix 
+npt
+
+write_data data.epoxy_cnt_equ
+
+# Anschließend wird das System wieder auf Raumtemperatur abgekühlt. Der Barostat sorgt dafür, dass die Simulationszelle sich der Temperatur anpasst.
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file relax.dat screen no
+dump trj all custom 1000 relax.lammpstrj id type x y z
+
+fix npt gFlexible npt temp 800.0 300.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 1000000
+unfix npt
+
+
+# Schließlich wird das System noch relaxiert, um eine gute Statistik von Kenngrößen des unreagierten Thermosets zu erhalten
+
+fix npt gFlexible npt temp 300.0 300.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 1000000
+unfix npt
+
+unfix p
+undump trj
+
+# Schreibe die finale Struktur
+
+write_data data.epoxy_cnt_relax
+
+
+

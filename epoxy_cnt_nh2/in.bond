@@ -1,0 +1,61 @@
+include in.init
+
+pair_style      lj/cut/coul/long 8 10
+kspace_style    pppm 1e-6
+pair_modify     mix geometric
+
+read_data data.epoxy_cnt_nh2_relax extra/bond/per/atom 99 extra/angle/per/atom 99 extra/dihedral/per/atom 99 extra/improper/per/atom 99 extra/special/per/atom 99
+
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+group gGraphene type 10 11 12 13
+neigh_modify exclude molecule/intra gGraphene
+
+group gRigid union gGraphene gGraphene
+group gFlexible subtract all gRigid
+
+molecule mol1 mol/bfdge+detda_reac.mol
+molecule mol2 mol/bfdge_detda_prod.mol
+
+molecule mol3 mol/bfdge_detda+bfdge_reac.mol
+molecule mol4 mol/bfdge_detda_bfdge_prod.mol
+
+group Hon type 9
+
+fix rxns all bond/react reset_mol_ids no stabilization yes statted_grp 0.03 &
+	react single_ar all 100 0 5.0 mol1 mol2 mol/bfdge_detda.map stabilize_steps 500 rescale_charges yes &
+	react double_ar all 100 0 5.0 mol3 mol4 mol/bfdge_detda_bfdge.map stabilize_steps 500 rescale_charges yes 
+	
+
+neigh_modify exclude group Hon bond_react_MASTER_group
+
+variable n_single equal f_rxns[1]
+variable n_double equal f_rxns[2]
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${n_single} ${n_double}" file bond.dat screen no
+
+fix mom all momentum 1 linear 1 1 1
+
+fix 1 gFlexible npt temp 600.0 600.0 50.0 iso 1.0 1.0 500.0
+
+thermo 1000
+thermo_style custom step temp etotal ke pe press f_rxns[*]
+
+run 2000000
+
+unfix 1
+unfix rxns
+
+unfix mom
+
+thermo_style custom step temp etotal ke pe press 
+
+write_data data.epoxy_cnt_nh2_linked nocoeff

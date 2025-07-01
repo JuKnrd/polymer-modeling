@@ -1,0 +1,41 @@
+include in.init
+
+read_data data.epoxy_cnt_linked
+
+include in.pair
+include in.parm
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density
+
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file relax.dat screen no
+dump trj all custom 1000 relax.lammpstrj id type x y z
+
+fix mom all momentum 1 linear 1 1 1
+
+fix npt all npt temp 800.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+run 1000000
+unfix npt
+
+fix npt all npt temp 300.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+run 1000000
+unfix npt
+
+unfix mom
+
+unfix p 
+undump trj
+
+write_data data.epoxy_cnt_linked_relax nofix nocoeff
+

@@ -1,0 +1,50 @@
+include in.init
+
+pair_style      lj/cut/coul/long 8 10
+kspace_style    pppm 1e-6
+pair_modify     mix geometric
+
+read_data data.epoxy_cnt_equ
+
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density
+
+group gGraphene type 10 11 12 13
+neigh_modify exclude molecule/intra gGraphene
+
+group gRigid union gGraphene gGraphene
+group gFlexible subtract all gRigid
+
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file relax.dat screen no
+dump trj all custom 1000 relax.lammpstrj id type x y z
+
+fix mom all momentum 1 linear 1 1 1
+
+
+fix npt gFlexible npt temp 600.0 300.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 1000000
+unfix npt
+
+fix npt gFlexible npt temp 300.0 300.0 $(100.0*dt) x 1.0 1.0 $(1000.0*dt) y 1.0 1.0 $(1000.0*dt) couple xy
+run 1000000
+unfix npt
+
+unfix mom
+
+
+write_data data.epoxy_cnt_relax
+
+
+

@@ -1,0 +1,47 @@
+include in.init_metal
+
+pair_style 		hybrid airebo 3.0 lj/cut/coul/long 8 10
+kspace_style    pppm 1e-6
+
+read_data data.epoxy_cnt_nh2_linked
+
+pair_coeff * * airebo CH.airebo H H H H H H H H H C H C H
+
+include in.pair_metal
+include in.parm_metal
+
+
+variable step 		equal step
+variable temp 		equal temp
+variable etotal 	equal etotal
+variable ke 		equal ke
+variable pe 		equal pe
+variable vol 		equal vol
+variable density 	equal density
+variable press 		equal press
+
+
+thermo 1000
+thermo_style custom step temp etotal pe ke vol press density
+
+
+fix p all print 1000 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density}" file relax_cl.dat screen no
+dump trj all custom 1000 relax_cl.lammpstrj id type x y z
+
+fix mom all momentum 1 linear 1 1 1
+
+fix npt all npt temp 600.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+run 1000000
+unfix npt
+
+fix npt all npt temp 300.0 300.0 $(100.0*dt) aniso 1.0 1.0 $(1000.0*dt)
+run 500000
+unfix npt
+
+unfix mom
+
+unfix p 
+undump trj
+
+write_data data.epoxy_cnt_nh2_linked_relax nofix nocoeff
+

@@ -1,0 +1,33 @@
+include in.init
+
+# Definiere die Anzahl an Monomoren BFDGE und DETDA
+
+variable num_bfdge		equal 80
+variable num_detda		equal round(2*${num_bfdge}/4)
+
+# Definiere die Größe der initialen Simulationbox, in welcher alle Moleküle Platz finden
+
+variable d_box_2 		equal 100
+region simbox block -${d_box_2} ${d_box_2} -${d_box_2} ${d_box_2} 0 21.3
+
+
+# Erstelle eine Simulationsbox
+
+create_box 9 simbox bond/types 16 angle/types 34 dihedral/types 49 improper/types 13 extra/bond/per/atom 99 extra/angle/per/atom 99 extra/dihedral/per/atom 99 extra/improper/per/atom 99 extra/special/per/atom 99 
+
+include in.masses
+include in.parm
+include in.pair
+
+# Definiere eine Region in der Simulationsbox in welcher die Monomere platziert werden.
+
+molecule detda detda.mol offset 0 0 0 0 0
+molecule bfdge bfdge.mol offset 0 0 0 0 0
+
+region midcyl cylinder z 0.0 0.0 5 INF INF side out
+
+create_atoms 0 random ${num_bfdge} 12334 midcyl mol bfdge 12345 overlap 3.0 maxtry 100000
+create_atoms 0 random ${num_detda} 34534 midcyl mol detda 12345 overlap 3.0 maxtry 100000
+
+write_data data.epoxy
+
