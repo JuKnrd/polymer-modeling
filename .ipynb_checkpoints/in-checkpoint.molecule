@@ -1,0 +1,25 @@
+units           real
+atom_style      full
+bond_style      harmonic
+angle_style     harmonic
+dihedral_style  opls
+improper_style  cvff
+pair_style      lj/cut/coul/cut 25 25
+pair_modify     mix geometric
+special_bonds   lj/coul 0.0 0.0 0.5
+timestep        0.25
+boundary 		p p p 
+
+
+
+variable        d_box  equal 25.0
+
+region          simbox block -${d_box} ${d_box} -${d_box} ${d_box} -${d_box} ${d_box}
+
+create_box      1 simbox bond/types 1 angle/types 1 dihedral/types 1 improper/types 1 extra/bond/per/atom 99 extra/angle/per/atom 99 extra/dihedral/per/atom 99 extra/improper/per/atom 99 extra/special/per/atom 99 
+
+create_atoms    1 single 0 0 0 
+
+
+
+write_data      data.molecule
