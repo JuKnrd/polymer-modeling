@@ -79,6 +79,8 @@ def show_py3dmol(file, width=800, height=600):
     import MDAnalysis as mda
     from pathlib import Path
 
+    from MDAnalysis.coordinates import XYZ
+
     basename = os.path.basename(file)
 
     if basename.startswith("data."):
@@ -116,10 +118,15 @@ def show_py3dmol(file, width=800, height=600):
     names = [type_map.get(t, 'X') for t in types]
     u.add_TopologyAttr('names', names)
     u.add_TopologyAttr('elements', names)
-    
-    with mda.Writer(outfile) as w:
-        w.write(u.atoms)
-    
+
+    if filetype == "data":
+        with mda.Writer(outfile) as w:
+            w.write(u.atoms)
+    elif filetype == "trj":
+        with XYZ.XYZWriter(outfile, n_atoms=len(u.atoms)) as w:
+            for ts in u.trajectory:
+                w.write(u.atoms)
+        
     import py3Dmol
 
     with open(outfile) as f:
