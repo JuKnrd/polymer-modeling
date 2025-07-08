@@ -1,4 +1,4 @@
-include in.init_metal
+include deform/in.init_metal
 
 pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 8 10
 # kspace_style    pppm 1e-4
@@ -6,10 +6,10 @@ pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 8 10
 # read_data deform/data.epoxy_cnt_linked_relax
 read_data deform/data.epoxy_cnt_nh2_linked_relax
 
-pair_coeff * * airebo CH.airebo H H H H H H H H H C H C H
+pair_coeff * * airebo deform/CH.airebo H H H H H H H H H C H C H
 
-include in.pair_metal
-include in.parm_metal
+include deform/in.pair_metal
+include deform/in.parm_metal
 
 
 group cnt type 10 11 12 13
