@@ -2,8 +2,8 @@ include deform/in.init_metal
 
 pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 10 10
 
-# read_data deform/data.epoxy_cnt_linked_relax
-read_data deform/data.epoxy_cnt_nh2_linked_relax
+read_data deform/data.epoxy_cnt_linked_relax
+# read_data deform/data.epoxy_cnt_nh2_linked_relax
 
 variable coord string "x"
 
@@ -35,11 +35,11 @@ thermo 1000
 thermo_style custom step temp etotal pe ke vol press density
 
 
-# fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_${coord}.dat screen no
-# dump trj all custom 1000 deform/deform_cnt_${coord}.lammpstrj id type x y z
+fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_${coord}.dat screen no
+dump trj all custom 1000 deform/deform_cnt_${coord}.lammpstrj id type x y z
 
-fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_nh2_${coord}.dat screen no
-dump trj all custom 1000 deform/deform_cnt_nh2_${coord}.lammpstrj id type x y z
+# fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_nh2_${coord}.dat screen no
+# dump trj all custom 1000 deform/deform_cnt_nh2_${coord}.lammpstrj id type x y z
 
 
 fix mom all momentum 1 linear 1 1 1
@@ -62,7 +62,7 @@ undump trj
 
 
 # write_data deform/data.epoxy_cnt_deform_${coord}
-write_data deform/data.epoxy_cnt_nh2_deform_${coord}
+# write_data deform/data.epoxy_cnt_nh2_deform_${coord}
 
 
 

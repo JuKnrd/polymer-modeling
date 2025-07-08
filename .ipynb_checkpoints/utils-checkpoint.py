@@ -1,4 +1,3 @@
-
 def run_lammps(input_file):
     import subprocess
     import os
@@ -6,9 +5,29 @@ def run_lammps(input_file):
     import select
     import threading
 
-    lammps_exec = "lmp"
-    cmd = shlex.split(lammps_exec)
-    cmd.extend(["-in", input_file])
+    try:
+        module_load = subprocess.Popen('module load lammps/20240829; which mpirun; which lmp', shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        stdout, stderr = module_load.communicate()
+
+        if module_load.returncode != 0:
+            print(f"Error loading LAMMPS module or finding executables: {stderr.decode()}")
+            return None
+
+        paths = stdout.decode().strip().splitlines()
+        mpirun_exec = paths[0]
+        lammps_exec = paths[1]
+
+        if not mpirun_exec or not lammps_exec:
+            print("Error: 'mpirun' or 'lmp' not found.")
+            return None
+
+    except Exception as e:
+        print(f"Error loading LAMMPS module: {e}")
+        return None
+
+    num_tasks = os.getenv("SLURM_NTASKS", "1") 
+    
+    cmd = [mpirun_exec, "-np", num_tasks, lammps_exec, "-in", input_file]
 
     try:
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1, universal_newlines=True)

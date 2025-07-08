@@ -20,7 +20,7 @@ pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 8 10
 read_data deform/data.epoxy_cnt_nh2_linked_relax
 Reading data file ...
   orthogonal box = (-24.418556 -24.791222 0.12352205) to (24.418556 24.791222 21.176478)
-  3 by 4 by 1 MPI processor grid
+  3 by 4 by 2 MPI processor grid
   reading atoms ...
   4900 atoms
   reading velocities ...
@@ -34,7 +34,7 @@ Reading data file ...
   scanning impropers ...
   1 = max impropers/atom
   orthogonal box = (-24.418556 -24.791222 0.12352205) to (24.418556 24.791222 21.176478)
-  3 by 4 by 1 MPI processor grid
+  3 by 4 by 2 MPI processor grid
   reading bonds ...
   4980 bonds
   reading angles ...
@@ -50,8 +50,8 @@ Finding 1-2 1-3 1-4 neighbors ...
      8 = max # of 1-3 neighbors
     22 = max # of 1-4 neighbors
     24 = max # of special neighbors
-  special bonds CPU = 0.001 seconds
-  read_data CPU = 0.107 seconds
+  special bonds CPU = 0.002 seconds
+  read_data CPU = 0.102 seconds
 
 pair_coeff * * airebo deform/CH.airebo H H H H H H H H H C H C H
 Reading airebo potential file deform/CH.airebo with DATE: 2011-10-25
@@ -368,13 +368,13 @@ Neighbor list info ...
       stencil: full/ghost/bin/3d
       bin: standard
 WARNING: Inconsistent image flags (src/src/domain.cpp:1051)
-Per MPI rank memory allocation (min/avg/max) = 23.58 | 23.84 | 23.97 Mbytes
+Per MPI rank memory allocation (min/avg/max) = 22.34 | 22.35 | 22.35 Mbytes
    Step          Temp          TotEng         PotEng         KinEng         Volume         Press         Density         v_comz    
          0   297.54828     -851.24051     -1039.6616      188.4211       50978.962      288.43399      1.1192931      10.929055    
-      1000   302.41496     -850.74278     -1042.2457      191.5029       51514.313     -78.259043      1.1076611      11.139596    
-      2000   300.5057      -815.08932     -1005.3832      190.29387      51424.452     -199.50149      1.1095967      11.350109    
-      3000   301.45181     -843.46946     -1034.3624      190.89299      51350.201      1735.8356      1.1112011      11.560628    
-      4000   303.88983     -881.06365     -1073.5005      192.43685      51076.066      271.36899      1.1171652      11.771178    
-      5000   302.96298     -864.12725     -1055.9772      191.84993      51854.81      -19.499295      1.1003878      11.981683    
-      6000   298.61512     -877.99647     -1067.0931      189.09667      51380.16      -1378.7351      1.1105532      12.192218    
-      7000   306.25038     -871.60563     -1065.5373   
+      1000   302.41496     -850.74278     -1042.2457      191.5029       51514.313     -78.259044      1.1076611      11.139596    
+      2000   300.50946     -814.76258     -1005.0588      190.29625      51424.475     -196.27203      1.1095962      11.350109    
+      3000   301.047       -849.42182     -1040.0585      190.63664      51329.335      1473.4708      1.1116529      11.560631    
+      4000   301.51155     -866.76635     -1057.6972      190.93082      51570.811     -427.75543      1.1064476      11.771164    
+      5000   301.71767     -881.90608     -1072.9674      191.06134      51484.845      586.66119      1.1082951      11.981676    
+      6000   295.27608     -901.73712     -1088.7194      186.98223      51428.335     -1997.4004      1.1095129      12.192214    
+      7000   302.34533     -910.46682     -1101.9256   
