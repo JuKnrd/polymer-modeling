@@ -1,3 +1,5 @@
+# Initialisiere die Konfiguration
+
 units           real
 atom_style      full
 bond_style      harmonic
@@ -11,28 +13,37 @@ timestep        0.25
 boundary 		p p p 
 
 
+# Erstelle eine Simulationsbox der Kantenlänge 10 Angström
+
 variable        d_box  equal 10.0
-
 region          simbox block 0 ${d_box} 0 ${d_box} 0 ${d_box}
-
 create_box      1 simbox bond/types 1 angle/types 0 dihedral/types 0 improper/types 0 extra/bond/per/atom 99 extra/angle/per/atom 99 extra/dihedral/per/atom 99 extra/improper/per/atom 99 extra/special/per/atom 99 
 
 
+# Initialisiere die Atom- und Wechselwirkungsparamter
+
 mass 1 			12.0
 pair_coeff		1 1 0.1 3.0
-
 bond_coeff 		1 250.0 1.3
+
 
 create_atoms    1 single 5 5 5 
 create_atoms    1 single 5.8 5.8 5 
 
 create_bonds 	single/bond 1 1 2
 
+# Kann erst aufgerufen werden, nachdem Atome erstellt worden sind
+
 set type 1 		charge 1.0
 
 
+# Energieminimierung des Systems, um ungünstige Startkonfigurationen zu vermeiden. Einstellung von Temperatur
+
 minimize 		1.0e-4 1.0e-6 100 1000
 velocity 		all create 10000.0 4928459 rot yes dist gaussian
+
+
+# Definition des LAMMPS outputs
 
 reset_timestep	0
 
@@ -41,10 +52,16 @@ dump_modify		trj element C
 
 thermo          500
 
+
+# Simulation unter NVE-Ensemble für 5000 Schritte
+
 fix             1 all nve
 run 			5000
-unfix 			1
 
+
+# Beenden der Simulation
+
+unfix 			1
 undump			trj
 
 write_data      molecule/data.molecule
