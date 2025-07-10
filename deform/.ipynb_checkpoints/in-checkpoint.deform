@@ -2,10 +2,14 @@ include deform/in.init_metal
 
 pair_style 		hybrid airebo 3.0 lj/cut/coul/cut 10 10
 
-read_data deform/data.epoxy_cnt_linked_relax
-# read_data deform/data.epoxy_cnt_nh2_linked_relax
-
+# # define pulling direction "x" or "z"
 variable coord string "x"
+
+# # define functionalization "" or "_nh2"
+variable func string "_nh2"
+
+read_data deform/data.epoxy_cnt${func}_linked_relax
+
 
 group gRigid type 10 11 12 13
 group gFlexible subtract all gRigid
@@ -35,11 +39,8 @@ thermo 1000
 thermo_style custom step temp etotal pe ke vol press density
 
 
-fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_${coord}.dat screen no
-dump trj all custom 1000 deform/deform_cnt_${coord}.lammpstrj id type x y z
-
-# fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt_nh2_${coord}.dat screen no
-# dump trj all custom 1000 deform/deform_cnt_nh2_${coord}.lammpstrj id type x y z
+fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${lx} ${ly} ${lz} ${pxx} ${pyy} ${pzz}" file deform/deform_cnt${func}_${coord}.dat screen no
+dump trj all custom 1000 deform/deform_cnt${func}_${coord}.lammpstrj id type x y z
 
 
 fix mom all momentum 1 linear 1 1 1
@@ -51,7 +52,7 @@ else &
     "fix deform gFlexible deform 1 x vel 0.05 remap x units box" &
     "fix npt all npt temp 300.0 300.0 $(100.0*dt) y 1.0 1.0 $(1000.0*dt) z 1.0 1.0 $(1000.0*dt) couple yz"
 
-run 100000
+run 120000
 unfix npt
 
 unfix deform
