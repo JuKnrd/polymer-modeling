@@ -58,7 +58,7 @@ fix avg all ave/time 1 100 100 c_int c_int[3]
 variable e_ep_cnt equal f_avg[1]
 variable fz_ep_cnt equal f_avg[2]
 
-#
+# 
 
 fix p all print 100 "${step} ${temp} ${etotal} ${ke} ${pe} ${press} ${vol} ${density} ${comz} ${pzz_cnt} ${e_ep_cnt} ${fz_ep_cnt}" file deform/smd_cnt.dat screen no
 dump trj all custom 1000 deform/smd_cnt.lammpstrj id type x y z
