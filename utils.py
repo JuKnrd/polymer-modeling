@@ -141,4 +141,85 @@ def show_py3dmol(file, width=800, height=600):
     view.animate({'loop': 'forward', 'interval': 100})
     view.show()
     
+def write_vmd_scripts(data_file=None, traj_file=None):
+    from pathlib import Path
+    import os
 
+    
+    directory = str(Path.home() / "Desktop")
+    bash_filename = f"{directory}/launch_vmd.sh"
+    tcl_filename = f"{directory}/vmd_script.tcl"
+
+    if data_file:
+        data_file = str(Path(data_file).resolve())
+    if traj_file:
+        traj_file = str(Path(traj_file).resolve())
+
+    # Content of the Bash script
+    if traj_file is None:
+        bash_script = f"""#!/bin/bash
+# Launch VMD with a Tcl script
+vmd -e {tcl_filename} -args {data_file}
+"""
+    else:
+        bash_script = f"""#!/bin/bash
+# Launch VMD with a Tcl script
+vmd -e {tcl_filename} -args {data_file} {traj_file}
+"""
+    
+    # Content of the Tcl script (basic placeholder)
+    tcl_script = """package require topotools
+package require pbctools
+
+set num_input [llength $argv]
+
+if {$num_input == 0} {
+	exit
+} elseif {$num_input == 1} {
+	topo readlammpsdata [lindex $argv 0]
+} elseif {$num_input == 2} {
+	topo readlammpsdata [lindex $argv 0]
+	animate delete beg 0 end -1 skip 0 0
+	mol addfile [lindex $argv 1] type lammpstrj first 0 last -1 step 1 waitfor -1 0
+} else {
+	exit
+}
+
+
+topo guessatom element mass
+
+mol addrep 0
+mol addrep 0
+mol addrep 0
+
+mol modcolor 0 0 Element
+mol modcolor 1 0 Element
+mol modcolor 2 0 Element
+mol modcolor 3 0 Element
+
+mol modstyle 0 0 DynamicBonds 1.700000 0.100000 12.000000
+mol modstyle 1 0 VDW 0.100000 12.000000
+mol modstyle 2 0 DynamicBonds 1.700000 0.100000 12.000000
+mol modstyle 3 0 VDW 0.100000 12.000000
+
+mol modselect 0 0 not (type 10 11 12 13)
+mol modselect 1 0 not (type 10 11 12 13)
+mol modselect 2 0 (type 10 11 12 13)
+mol modselect 3 0 (type 10 11 12 13)
+
+pbc wrap -shiftcenter "25 25 0" -all
+
+display resetview
+
+"""
+
+    # Write the Bash script
+    with open(bash_filename, "w") as bash_file:
+        bash_file.write(bash_script)
+
+    # Make the Bash script executable (if on Unix-based system)
+    os.chmod(bash_filename, 0o755)
+
+    # Write the Tcl script
+    with open(tcl_filename, "w") as tcl_file:
+        tcl_file.write(tcl_script)
